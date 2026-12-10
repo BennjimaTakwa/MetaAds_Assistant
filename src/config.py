@@ -14,3 +14,9 @@ DATA_DIR = PROJECT_ROOT / "data"
 CHUNK_SIZE = 800
 # Consecutive chunks share up to 120 characters, so an idea cut at a boundary is not lost
 CHUNK_OVERLAP = 120
+
+# Step 4: embedding model. Runs locally (no API key); downloaded once from Hugging Face (~130 MB).
+# English retrieval model: 384 numbers per text, reads up to 512 tokens (our chunks are ~200).
+EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
+# BGE models find passages better when the question (not the chunks) starts with this instruction
+QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
