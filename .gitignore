@@ -1,0 +1,24 @@
+# Secrets: the real API key lives here, never on GitHub
+.env
+
+# Safety net: spreadsheets in data/ are never published
+# (the corpus is public PDFs only; private sales data must stay out of the repo)
+data/*.csv
+data/*.xls
+data/*.xlsx
+
+# Virtual environment (rebuilt from requirements.txt)
+.venv/
+
+# Vector store (rebuilt by running ingest.py)
+chroma_db/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

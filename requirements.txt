@@ -1,0 +1,22 @@
+# Tested with Python 3.13
+
+# Steps 1-2: Loading & parsing PDFs (text + page numbers)
+pymupdf==2.2
+
+# Step 3: Chunking
+langchain-text-splitters==1.2.0
+
+# Step 4: Embeddings (runs locally, no API key)
+sentence-transformers==6.3.0
+
+# Step 5: Vector store (persistent on disk)
+chromadb==1.5.9
+
+# Step 8: LLM answer generation
+groq==1.7.0
+
+# Loads the API key from a local .env file (never committed)
+python-dotenv==1.2.4
+
+# User interface
+streamlit==1.68.0
