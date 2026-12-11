@@ -1,12 +1,12 @@
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 
 from dotenv import load_dotenv
 from groq import Groq
 
-from src.config import LLM_MAX_TOKENS, LLM_MODEL, LLM_TEMPERATURE, PROJECT_ROOT
+from src.config import LLM_MAX_TOKENS, LLM_MODEL, LLM_REASONING_EFFORT, LLM_TEMPERATURE, PROJECT_ROOT
 from src.prompt import NOT_ENOUGH_INFO, build_messages
 from src.retriever import RetrievedChunk, keep_relevant, retrieve
 
@@ -18,6 +18,7 @@ class Answer:
     text: str
     sources: list[tuple[int, RetrievedChunk]]  # (number cited in the answer, chunk): only the cited ones
     retrieved: list[RetrievedChunk]  # the top-k chunks found in step 6 (for the diagnostic mode)
+    unverified_numbers: list[str] = field(default_factory=list)  # numbers not found in the sources
 
 
 @lru_cache(maxsize=1)
@@ -37,7 +38,7 @@ def generate(question: str, chunks: list[RetrievedChunk]) -> str:
         messages=build_messages(question, chunks),
         temperature=LLM_TEMPERATURE,
         max_completion_tokens=LLM_MAX_TOKENS,
-        reasoning_effort="low",  # gpt-oss thinks briefly before answering; "low" keeps it fast
+        reasoning_effort=LLM_REASONING_EFFORT,
     )
     text = response.choices[0].message.content.strip()
     # gpt-oss sometimes writes citations as 【2】 or 【2†source】: turn them into [2]
@@ -48,6 +49,24 @@ def cited_sources(text: str, chunks: list[RetrievedChunk]) -> list[tuple[int, Re
     """Find the source numbers cited in the answer, such as [1] or [2][4]."""
     cited = {int(n) for n in re.findall(r"\[(\d+)\]", text)}
     return [(n, chunk) for n, chunk in enumerate(chunks, start=1) if n in cited]
+
+
+NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
+
+
+def unverified_numbers(text: str, question: str, chunks: list[RetrievedChunk]) -> list[str]:
+    """Numbers in the answer that appear neither in the chunks given to the LLM nor in the question.
+
+    The prompt forbids adding figures, but an LLM can still slip one in from its general
+    knowledge: this check catches it so that the app can warn the user.
+    """
+    allowed = set(NUMBER.findall(question + " " + " ".join(c.text for c in chunks)))
+    answer = re.sub(r"\[\d+\]", " ", text)  # ignore the citation markers [1], [2]...
+    found = []
+    for number in NUMBER.findall(answer):
+        if number not in allowed and number not in found:
+            found.append(number)
+    return found
 
 
 def answer_question(question: str) -> Answer:
@@ -65,7 +84,7 @@ def answer_question(question: str) -> Answer:
     if text.strip('" ').startswith(NOT_ENOUGH_INFO):
         return Answer(NOT_ENOUGH_INFO, [], retrieved)
 
-    return Answer(text, cited_sources(text, relevant), retrieved)
+    return Answer(text, cited_sources(text, relevant), retrieved, unverified_numbers(text, question, relevant))
 
 
 if __name__ == "__main__":
@@ -78,6 +97,8 @@ if __name__ == "__main__":
         answer = answer_question(question)
         print(f'\n==================== Q: "{question}" ====================')
         print(answer.text)
+        if answer.unverified_numbers:
+            print("\nWARNING - figures not found in the sources:", answer.unverified_numbers)
         if answer.sources:
             print("\nSources:")
             for number, chunk in answer.sources:

@@ -66,6 +66,12 @@ def show_answer(answer: Answer, diagnostic: bool) -> None:
         st.warning(answer.text, icon="⚠️")
     else:
         st.markdown(md(answer.text))
+        if answer.unverified_numbers:
+            st.warning(
+                f"Check these figures before using them: {', '.join(answer.unverified_numbers)}. "
+                "They do not appear in the retrieved sources.",
+                icon="🔎",
+            )
         if answer.sources:
             show_sources(answer)
     if diagnostic:

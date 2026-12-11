@@ -26,14 +26,21 @@ CHROMA_DIR = PROJECT_ROOT / "chroma_db"
 COLLECTION_NAME = "meta_ads"
 
 # Step 6: retrieval
-TOP_K = 5  # number of closest chunks taken for each question
+# Number of closest chunks taken for each question. 8 (about 1,300 tokens) lets the LLM
+# combine several articles, e.g. ad review time + learning phase for "when will I get sales?"
+TOP_K = 8
 # Chunks scoring below this are ignored; if none is left, the app answers "not enough information".
-# Chosen by testing 20 questions: questions the documents answer scored 0.72-0.85,
+# Tested on 20 questions: clearly worded questions the documents answer scored 0.72-0.85,
 # unrelated questions 0.39-0.61, related marketing topics not covered (Google Ads, SEO) 0.65-0.68.
-# 0.65 blocks unrelated questions without rejecting real ones; the LLM (step 7) catches the rest.
-MIN_SIMILARITY = 0.65
+# Questions in everyday words score lower ("time from posting to first purchase": useful chunks
+# at 0.62-0.66), so the threshold is 0.60: it still blocks clearly unrelated questions,
+# and the LLM (step 7 rules) refuses the related-but-not-covered ones.
+MIN_SIMILARITY = 0.60
 
 # Step 8: LLM used through the Groq API (free key in .env, see .env.example)
 LLM_MODEL = "openai/gpt-oss-120b"
 LLM_TEMPERATURE = 0.2  # low = factual answers that stay close to the sources
-LLM_MAX_TOKENS = 1500  # upper limit for the model's reasoning + the answer
+LLM_MAX_TOKENS = 3000  # upper limit for the model's reasoning + the answer
+# How long gpt-oss thinks before answering: "medium" follows the rules more carefully than "low"
+# (fewer figures added from general knowledge), for a few more seconds per answer
+LLM_REASONING_EFFORT = "medium"
