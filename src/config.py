@@ -20,3 +20,7 @@ CHUNK_OVERLAP = 120
 EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 # BGE models find passages better when the question (not the chunks) starts with this instruction
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
+
+# Step 5: vector store (Chroma), saved on disk. Not on GitHub: rebuilt by running ingest.py
+CHROMA_DIR = PROJECT_ROOT / "chroma_db"
+COLLECTION_NAME = "meta_ads"

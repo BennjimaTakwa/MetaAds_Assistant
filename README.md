@@ -47,7 +47,16 @@ copy .env.example .env        # Windows
 
 ## Usage
 
-TODO: build the index (`python ingest.py`) and launch the app (`streamlit run app.py`).
+**1. Build the index** (steps 1–5, about 10 seconds; the first run also downloads the embedding model, ~130 MB):
+
+```bash
+python ingest.py
+```
+
+This reads the PDFs in `data/`, cleans and chunks the text, computes the embeddings and stores them in `chroma_db/`.
+Run it again whenever the PDFs or the settings in `src/config.py` change.
+
+**2. Launch the app:** TODO (`streamlit run app.py`).
 
 ## Project structure
 
