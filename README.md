@@ -65,11 +65,17 @@ streamlit run app.py
 The app opens in the browser at http://localhost:8501. It offers:
 
 - a chat box: each answer cites its sources as [1], [2]… and lists them (PDF file, page, Meta article link);
-- **Diagnostic mode** (sidebar switch): shows the 5 retrieved chunks, their similarity scores, and which ones were sent to the LLM;
+- **Diagnostic mode** (sidebar switch): shows the Top-k (8) retrieved chunks, their similarity scores, and which ones were sent to the LLM;
 - an "insufficient information" warning when the documents do not cover the question;
 - the conversation history for the session (sidebar button to clear it) and example questions to try.
 
 Each step can also be run on its own to see its output, for example `python -m src.retriever`.
+
+**3. Run the evaluation** (5 test questions; results saved in `evaluation_results.md`):
+
+```bash
+python evaluate.py
+```
 
 ## Project structure
 
@@ -88,6 +94,7 @@ rag-project/
 │   └── generator.py       # step 8: answer with Groq + cited sources
 ├── ingest.py              # indexing: steps 1-5 (run once)
 ├── app.py                 # Streamlit interface: steps 6-8 (each question)
+├── evaluate.py            # runs the 5 test questions -> evaluation_results.md
 ├── .streamlit/config.toml # Streamlit settings (no usage statistics)
 ├── requirements.txt
 └── .env.example           # API key template (copy to .env)

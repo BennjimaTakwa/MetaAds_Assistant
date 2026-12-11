@@ -75,5 +75,8 @@ if __name__ == "__main__":
         if first.article_title == second.article_title and first.page == second.page:
             break
     for chunk in (first, second):
-        print(f"\n--- {chunk.id} | {chunk.source}, page {chunk.page} ---")
+        print(f"\n--- Chunk {chunk.id} ---")
+        print(f"metadata: source={chunk.source} | page={chunk.page} | article={chunk.article_title}")
+        print(f"          url={chunk.article_url}")
+        print(f"text ({len(chunk.text)} characters):")
         print(chunk.text)

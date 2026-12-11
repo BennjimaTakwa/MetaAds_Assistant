@@ -22,3 +22,6 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local notes (not part of the project)
+fiche_reponse_prompt.md
