@@ -32,3 +32,8 @@ TOP_K = 5  # number of closest chunks taken for each question
 # unrelated questions 0.39-0.61, related marketing topics not covered (Google Ads, SEO) 0.65-0.68.
 # 0.65 blocks unrelated questions without rejecting real ones; the LLM (step 7) catches the rest.
 MIN_SIMILARITY = 0.65
+
+# Step 8: LLM used through the Groq API (free key in .env, see .env.example)
+LLM_MODEL = "openai/gpt-oss-120b"
+LLM_TEMPERATURE = 0.2  # low = factual answers that stay close to the sources
+LLM_MAX_TOKENS = 1500  # upper limit for the model's reasoning + the answer
