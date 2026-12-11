@@ -56,16 +56,39 @@ python ingest.py
 This reads the PDFs in `data/`, cleans and chunks the text, computes the embeddings and stores them in `chroma_db/`.
 Run it again whenever the PDFs or the settings in `src/config.py` change.
 
-**2. Launch the app:** TODO (`streamlit run app.py`).
+**2. Launch the app** (steps 6–8 run for each question; needs the Groq API key in `.env`):
+
+```bash
+streamlit run app.py
+```
+
+The app opens in the browser at http://localhost:8501. It offers:
+
+- a chat box: each answer cites its sources as [1], [2]… and lists them (PDF file, page, Meta article link);
+- **Diagnostic mode** (sidebar switch): shows the 5 retrieved chunks, their similarity scores, and which ones were sent to the LLM;
+- an "insufficient information" warning when the documents do not cover the question;
+- the conversation history for the session (sidebar button to clear it) and example questions to try.
+
+Each step can also be run on its own to see its output, for example `python -m src.retriever`.
 
 ## Project structure
 
 ```
 rag-project/
-├── data/               # corpus documents
-├── src/                # one module per RAG pipeline step
-├── ingest.py           # indexing: steps 1-5 (run once)
-├── app.py              # Streamlit interface: steps 6-8 (each question)
+├── data/                  # corpus: 5 PDFs (Meta Business Help Center articles)
+├── src/
+│   ├── config.py          # all settings (paths, chunk size, models, top-k, threshold)
+│   ├── loader.py          # step 1: load the PDFs
+│   ├── parser.py          # step 2: extract and clean the text, split by article and page
+│   ├── chunker.py         # step 3: chunks + metadata (source, page, article, link)
+│   ├── embedder.py        # step 4: embeddings (BAAI/bge-small-en-v1.5, local)
+│   ├── vector_store.py    # step 5: Chroma index on disk
+│   ├── retriever.py       # step 6: top-k chunks + minimum similarity
+│   ├── prompt.py          # step 7: prompt (media buyer role, rules, numbered sources)
+│   └── generator.py       # step 8: answer with Groq + cited sources
+├── ingest.py              # indexing: steps 1-5 (run once)
+├── app.py                 # Streamlit interface: steps 6-8 (each question)
+├── .streamlit/config.toml # Streamlit settings (no usage statistics)
 ├── requirements.txt
-└── .env.example        # API key template
+└── .env.example           # API key template (copy to .env)
 ```
