@@ -24,3 +24,11 @@ QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 # Step 5: vector store (Chroma), saved on disk. Not on GitHub: rebuilt by running ingest.py
 CHROMA_DIR = PROJECT_ROOT / "chroma_db"
 COLLECTION_NAME = "meta_ads"
+
+# Step 6: retrieval
+TOP_K = 5  # number of closest chunks taken for each question
+# Chunks scoring below this are ignored; if none is left, the app answers "not enough information".
+# Chosen by testing 20 questions: questions the documents answer scored 0.72-0.85,
+# unrelated questions 0.39-0.61, related marketing topics not covered (Google Ads, SEO) 0.65-0.68.
+# 0.65 blocks unrelated questions without rejecting real ones; the LLM (step 7) catches the rest.
+MIN_SIMILARITY = 0.65
